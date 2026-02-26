@@ -1,0 +1,89 @@
+<div class="header">
+  <h1>
+    ⚡ Unity Accelerator
+    {% if !metrics.version.is_empty() %}
+      <span class="version">v{{ metrics.version }}</span>
+    {% endif %}
+  </h1>
+  {% if metrics.healthy %}
+    <span class="status-badge online"><span class="status-dot"></span> Online</span>
+  {% else %}
+    <span class="status-badge offline"><span class="status-dot"></span> Offline</span>
+  {% endif %}
+</div>
+
+<div class="grid">
+  <!-- Cache Hit Ratio -->
+  <div class="card">
+    <div class="card-label">Cache Hit Ratio</div>
+    <div class="card-value">{{ "{:.1}"|format(metrics.cache_hit_ratio) }}%</div>
+    <div class="progress-bar">
+      <div class="progress-fill {% if metrics.cache_hit_ratio >= 80.0 %}green{% elif metrics.cache_hit_ratio >= 50.0 %}yellow{% else %}red{% endif %}"
+           style="width: {{ "{:.1}"|format(metrics.cache_hit_ratio) }}%"></div>
+    </div>
+    <div class="stats-row">
+      <span class="label">Hits</span>
+      <span class="value">{{ metrics.cache_hits }}</span>
+    </div>
+    <div class="stats-row">
+      <span class="label">Misses</span>
+      <span class="value">{{ metrics.cache_misses }}</span>
+    </div>
+  </div>
+
+  <!-- Connected Agents -->
+  <div class="card">
+    <div class="card-label">Editor Connections</div>
+    <div class="card-value">{{ metrics.connected_agents }}</div>
+    <div class="card-sub">Active Unity Editor connections</div>
+  </div>
+
+  <!-- CPU Usage -->
+  <div class="card">
+    <div class="card-label">CPU Usage</div>
+    <div class="card-value">{{ "{:.1}"|format(metrics.cpu_percent) }}%</div>
+    <div class="progress-bar">
+      <div class="progress-fill {% if metrics.cpu_percent >= 90.0 %}red{% elif metrics.cpu_percent >= 70.0 %}yellow{% else %}green{% endif %}"
+           style="width: {{ "{:.1}"|format(metrics.cpu_percent) }}%"></div>
+    </div>
+  </div>
+
+  <!-- Memory Usage -->
+  <div class="card">
+    <div class="card-label">Memory Usage</div>
+    <div class="card-value">{{ metrics.mem_used_display }}</div>
+    <div class="card-sub">Resident memory</div>
+  </div>
+
+  <!-- Cache Storage -->
+  <div class="card">
+    <div class="card-label">Cache Storage</div>
+    <div class="card-value">{{ metrics.disk_used_display }}</div>
+    {% if metrics.disk_total_bytes > 0 %}
+      <div class="card-sub">of {{ metrics.disk_total_display }}</div>
+      <div class="progress-bar">
+        <div class="progress-fill {% if metrics.disk_usage_pct >= 90.0 %}red{% elif metrics.disk_usage_pct >= 70.0 %}yellow{% else %}green{% endif %}"
+             style="width: {{ "{:.1}"|format(metrics.disk_usage_pct) }}%"></div>
+      </div>
+    {% else %}
+      <div class="card-sub">Total bytes stored in cache</div>
+    {% endif %}
+    {% if metrics.evicted_bytes > 0 %}
+      <div class="stats-row" style="margin-top: 0.5rem;">
+        <span class="label">Evicted (pressure)</span>
+        <span class="value" style="color: var(--yellow);">{{ metrics.evicted_files }} files</span>
+      </div>
+    {% endif %}
+  </div>
+
+  <!-- Network I/O -->
+  <div class="card">
+    <div class="card-label">Network I/O</div>
+    <div class="card-value">{{ metrics.download_display }}</div>
+    <div class="card-sub">received from Editors</div>
+    <div class="stats-row" style="margin-top: 1rem;">
+      <span class="label">Sent to Editors</span>
+      <span class="value">{{ metrics.upload_display }}</span>
+    </div>
+  </div>
+</div>
